@@ -1,22 +1,54 @@
-const { scheduledPosts } = require("../Jobs/scheduler");
+// In-memory storage for posts
+const posts = [];
 
-const schedulePost = (req, res) => {
-  const { caption, platform, scheduleTime } = req.body;
+// Create a new post
+exports.createPost = (req, res) => {
+  const { caption, platform, mediaType } = req.body;
 
-  if (!caption || !platform || !scheduleTime) {
-    return res.status(400).json({ message: "Missing required fields" });
-  }
-
-  scheduledPosts.push({
+  const newPost = {
+    id: Date.now().toString(),
     caption,
     platform,
-    scheduleTime,
-    published: false,
-  });
+    mediaType,
+    scheduledTime: null,
+    status: "created",
+    retries: 0,
+    error: null,
+  };
+
+  posts.push(newPost);
 
   res.json({
-    message: "Post scheduled successfully",
+    message: "Post created successfully",
+    post: newPost,
   });
 };
 
-module.exports = { schedulePost };
+// SCHEDULE POST
+exports.schedulePost = (req, res) => {
+  const { postId, scheduledTime } = req.body;
+
+  const post = posts.find((p) => p.id === postId);
+
+  if (!post) {
+    return res.status(404).json({ message: "Post not found" });
+  }
+
+  post.scheduledTime = new Date(scheduledTime);
+  post.status = "scheduled";
+
+  res.json({
+    message: "Post scheduled successfully",
+    post,
+  });
+};
+
+// GET ALL POSTS
+exports.getAllPosts = (req, res) => {
+  res.json(posts);
+};
+
+// EXPORT POSTS FOR SCHEDULER
+exports.posts = posts;
+
+const { createPost, schedulePost } = require("../Controllers/postcontroller");

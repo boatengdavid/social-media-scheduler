@@ -2,8 +2,8 @@ export const loginUser = () => {
   // will handle user login
 };
 export const logoutUser = () => {
-    // will handle user logout
+  // will handle user logout
 };
-export const SignInUser = () => {
-    // will handle user registration
+export const SignUpUser = () => {
+  // will handle user registration
 };
